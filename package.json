@@ -1,0 +1,19 @@
+{
+  "name": "elverys-retail-chatbot",
+  "version": "1.0.0",
+  "description": "A simple LLM-powered customer support chatbot for Elverys using a Google Sheets knowledge base.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "chatbot",
+    "elverys",
+    "openai",
+    "google-sheets",
+    "customer-support"
+  ],
+  "author": "",
+  "license": "MIT"
+}
