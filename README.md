@@ -1,22 +1,22 @@
 # Elverys Support Chatbot
 
-A simple class-project chatbot for Elverys customer support questions. It checks a Google Sheets knowledge base first, then uses the OpenAI API to answer naturally from the matching help-centre information.
+A simple class-project chatbot for Elverys customer support questions. It checks a Google Sheets knowledge base first, then uses an LLM API to answer naturally from the matching help-centre information.
 
 ## What it does
 
 - Loads the Elverys knowledge base from Google Sheets.
 - Finds the most relevant support rows for the customer's question.
-- Uses the OpenAI Responses API to write a short answer.
+- Uses a Gemini API key, or an OpenAI API key if preferred, to write a short answer.
 - Shows source links from the Elverys help centre.
 - Falls back to the local CSV if the Google Sheet cannot be reached.
 
 ## Run locally
 
 1. Copy `.env.example` to `.env`.
-2. Add your OpenAI API key:
+2. Add your Gemini API key:
 
 ```bash
-OPENAI_API_KEY=your_openai_api_key_here
+GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
 3. Start the chatbot:

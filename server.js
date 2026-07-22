@@ -10,6 +10,7 @@ const SHEET_URL =
   process.env.SHEET_URL ||
   "https://docs.google.com/spreadsheets/d/1gDZYTvKQPqciNzCcbmcn7RKqH7ngGNvEqquGA8AIw_s/edit?usp=sharing";
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-5.6-luna";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 const LOCAL_CSV = path.join(__dirname, "elverys_knowledge_base.csv");
 const PUBLIC_DIR = path.join(__dirname, "public");
 
@@ -265,6 +266,83 @@ async function askOpenAI(question, matches) {
   };
 }
 
+async function askGemini(question, matches) {
+  const knowledge = matches
+    .map((row, index) => {
+      return [
+        `Result ${index + 1}`,
+        `Question: ${row.customer_question}`,
+        `Answer: ${row.canonical_answer}`,
+        `Source: ${row.source_title} - ${row.source_url}`
+      ].join("\n");
+    })
+    .join("\n\n");
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        system_instruction: {
+          parts: [
+            {
+              text:
+                "You are a helpful customer support chatbot for Elverys. Answer in natural language using only the provided knowledge base results. If the knowledge base does not contain the answer, say you do not have that information and suggest contacting Elverys support. Keep answers short and practical."
+            }
+          ]
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `Customer question: ${question}\n\nKnowledge base results:\n${knowledge}`
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 350
+        }
+      })
+    }
+  );
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Gemini returned ${response.status}: ${errorText}`);
+  }
+
+  const data = await response.json();
+  const outputText =
+    data.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("\n").trim() || "";
+
+  return {
+    answer: outputText || fallbackAnswer(matches),
+    demoMode: false
+  };
+}
+
+async function askModel(question, matches) {
+  if (process.env.GEMINI_API_KEY) {
+    return askGemini(question, matches);
+  }
+
+  if (process.env.OPENAI_API_KEY) {
+    return askOpenAI(question, matches);
+  }
+
+  return {
+    answer: fallbackAnswer(matches),
+    demoMode: true
+  };
+}
+
 function sendJson(res, status, payload) {
   res.writeHead(status, { "Content-Type": "application/json" });
   res.end(JSON.stringify(payload));
@@ -309,7 +387,7 @@ async function handleChat(req, res) {
         return;
       }
 
-      const result = await askOpenAI(question, matches);
+      const result = await askModel(question, matches);
       sendJson(res, 200, {
         answer: result.answer,
         demoMode: result.demoMode,
@@ -330,7 +408,12 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === "GET" && requestUrl.pathname === "/api/health") {
-    sendJson(res, 200, { ok: true, sheet: sheetExportUrl(SHEET_URL), model: OPENAI_MODEL });
+    sendJson(res, 200, {
+      ok: true,
+      sheet: sheetExportUrl(SHEET_URL),
+      model: process.env.GEMINI_API_KEY ? GEMINI_MODEL : OPENAI_MODEL,
+      provider: process.env.GEMINI_API_KEY ? "gemini" : "openai"
+    });
     return;
   }
 
