@@ -250,47 +250,7 @@ function findOrderMatches(question, rows, limit = 5) {
       .slice(0, limit);
   }
 
-  const orderWords = new Set([
-    "order",
-    "orders",
-    "tracking",
-    "track",
-    "delivered",
-    "delivery",
-    "refund",
-    "return",
-    "cancelled",
-    "shipped",
-    "status",
-    "collect",
-    "collection"
-  ]);
-  const queryTokens = tokens(question);
-  if (!queryTokens.some((token) => orderWords.has(token))) return [];
-
-  return rows
-    .map((row) => {
-      const searchable = [
-        row.order_status,
-        row.payment_status,
-        row.fulfilment_type,
-        row.delivery_method,
-        row.courier,
-        row.return_status,
-        row.refund_status,
-        row.product_names,
-        row.categories,
-        row.brands,
-        row.order_notes
-      ].join(" ");
-      const rowTokens = new Set(tokens(searchable));
-      const score = queryTokens.reduce((total, token) => total + (rowTokens.has(token) ? 1 : 0), 0);
-      return { row, score };
-    })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score || String(b.row.order_date || "").localeCompare(String(a.row.order_date || "")))
-    .slice(0, limit)
-    .map((item) => item.row);
+  return [];
 }
 
 function hasOrderReference(question) {
