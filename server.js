@@ -13,6 +13,12 @@ const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-5.6-luna";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 const LOCAL_CSV = path.join(__dirname, "elverys_knowledge_base.csv");
 const PUBLIC_DIR = path.join(__dirname, "public");
+const allowedOrigins = new Set([
+  "https://kmccarthy-hub.github.io",
+  "http://localhost:3000",
+  "http://localhost:4174",
+  "http://127.0.0.1:4174"
+]);
 
 let cachedKnowledge = [];
 let cacheUpdatedAt = 0;
@@ -348,6 +354,16 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
+function applyCors(req, res) {
+  const origin = req.headers.origin || "";
+  if (allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Vary", "Origin");
+}
+
 function sendFile(res, filePath) {
   const extensions = {
     ".css": "text/css",
@@ -362,6 +378,7 @@ function sendFile(res, filePath) {
 }
 
 async function handleChat(req, res) {
+  applyCors(req, res);
   let body = "";
   req.on("data", (chunk) => {
     body += chunk;
@@ -401,6 +418,13 @@ async function handleChat(req, res) {
 
 const server = http.createServer((req, res) => {
   const requestUrl = new URL(req.url, `http://${req.headers.host}`);
+
+  if (req.method === "OPTIONS" && requestUrl.pathname === "/api/chat") {
+    applyCors(req, res);
+    res.writeHead(204);
+    res.end();
+    return;
+  }
 
   if (req.method === "POST" && requestUrl.pathname === "/api/chat") {
     handleChat(req, res);

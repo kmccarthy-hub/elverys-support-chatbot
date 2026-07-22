@@ -69,13 +69,14 @@ form.addEventListener("submit", async (event) => {
     });
     window.clearTimeout(timeout);
     const result = await response.json();
-    if (!response.ok || !result.reply) {
+    const reply = result.reply || result.answer;
+    if (!response.ok || !reply) {
       throw new Error(result.error || "The AI service is temporarily unavailable.");
     }
 
     checking.remove();
-    addMessage(result.reply, "bot", result.sources || [], result.llmUsed ? `AI-powered · ${result.model}` : "");
-    history.push({ role: "assistant", text: result.reply });
+    addMessage(reply, "bot", result.sources || [], result.demoMode === false || result.llmUsed ? "AI-powered" : "");
+    history.push({ role: "assistant", text: reply });
   } catch (error) {
     checking.remove();
     const message =
