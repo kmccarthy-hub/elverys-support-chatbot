@@ -266,6 +266,15 @@ function hasOrderReference(question) {
   );
 }
 
+function noOrderFoundAnswer(question) {
+  const email = question.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0];
+  const orderId = question.match(/\bELV-\d{6}\b/i)?.[0];
+  const customerId = question.match(/\bCUST-\d{5}\b/i)?.[0];
+  const tracking = question.match(/\b(?:DPD|ANP)\d{6,12}\b|\bCNC-\d{6}\b|\bEGIFT-\d{6}\b/i)?.[0];
+  const identifier = email || orderId || customerId || tracking || "that identifier";
+  return `I could not find any simulated orders for ${identifier}. Please check the details and try again with an order number, tracking number, customer ID, or email address.`;
+}
+
 function isLikelyOrderFollowUp(question, history) {
   if (hasOrderReference(question)) return true;
   const recentText = history.map((item) => item.text).join(" ");
@@ -650,10 +659,24 @@ async function handleChat(req, res) {
       }
 
       const cleanedHistory = cleanHistory(history);
-      const orderSearchText = !conversational && isLikelyOrderFollowUp(question, cleanedHistory)
+      const hasCurrentOrderReference = hasOrderReference(question);
+      const orderSearchText = !conversational && !hasCurrentOrderReference && isLikelyOrderFollowUp(question, cleanedHistory)
         ? `${question}\n${historyContext(cleanedHistory)}`
         : question;
       const orderMatches = conversational ? [] : findOrderMatches(orderSearchText, orders);
+      if (hasCurrentOrderReference && !orderMatches.length) {
+        sendJson(res, 200, {
+          answer: noOrderFoundAnswer(question),
+          demoMode: true,
+          sources: [
+            {
+              title: "Simulated Elverys Orders Sheet",
+              url: ORDER_SHEET_URL
+            }
+          ]
+        });
+        return;
+      }
       const exactOrderLookup = hasOrderReference(orderSearchText) && orderMatches.length > 0;
       const matches = conversational || exactOrderLookup ? [] : findMatches(question, rows);
 
