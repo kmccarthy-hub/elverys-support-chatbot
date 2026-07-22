@@ -280,6 +280,14 @@ function isLikelyOrderFollowUp(question, history) {
   );
 }
 
+function isConversationalQuestion(question) {
+  if (hasOrderReference(question)) return false;
+  return (
+    /^(hi|hello|hey|thanks|thank you)\b/i.test(question) ||
+    /\b(what can you help|who are you|how are you|what do you do|can you help me)\b/i.test(question)
+  );
+}
+
 function cleanHistory(history) {
   if (!Array.isArray(history)) return [];
   return history.slice(-MAX_HISTORY_ITEMS).flatMap((item) => {
@@ -611,13 +619,14 @@ async function handleChat(req, res) {
       }
 
       const [rows, orders] = await Promise.all([getKnowledgeBase(), getOrders()]);
+      const conversational = isConversationalQuestion(question);
       const cleanedHistory = cleanHistory(history);
-      const orderSearchText = isLikelyOrderFollowUp(question, cleanedHistory)
+      const orderSearchText = !conversational && isLikelyOrderFollowUp(question, cleanedHistory)
         ? `${question}\n${historyContext(cleanedHistory)}`
         : question;
-      const orderMatches = findOrderMatches(orderSearchText, orders);
+      const orderMatches = conversational ? [] : findOrderMatches(orderSearchText, orders);
       const exactOrderLookup = hasOrderReference(orderSearchText) && orderMatches.length > 0;
-      const matches = exactOrderLookup ? [] : findMatches(question, rows);
+      const matches = conversational || exactOrderLookup ? [] : findMatches(question, rows);
 
       const result = await askModel(question, matches, orderMatches, cleanedHistory);
       sendJson(res, 200, {
