@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Elverys Support Chatbot</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="chat-shell" aria-label="Elverys chatbot">
+        <header class="chat-header">
+          <div class="brand-mark" aria-hidden="true">E</div>
+          <div>
+            <h1>Elverys Support Chatbot</h1>
+            <p>Ask about delivery, returns, gift cards, store services, and online orders.</p>
+          </div>
+        </header>
+
+        <div id="messages" class="messages" aria-live="polite">
+          <article class="message bot">
+            <p>Hello, I can help with common Elverys support questions. Try asking “How long does delivery take?”</p>
+          </article>
+        </div>
+
+        <form id="chat-form" class="chat-form">
+          <label class="sr-only" for="message">Question</label>
+          <input
+            id="message"
+            name="message"
+            type="text"
+            autocomplete="off"
+            placeholder="Ask a question..."
+            required
+          />
+          <button type="submit">Send</button>
+        </form>
+      </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

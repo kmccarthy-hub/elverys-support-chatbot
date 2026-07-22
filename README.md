@@ -33,6 +33,26 @@ http://localhost:3000
 
 If no API key is added, the app still runs in preview mode using the best matching knowledge-base answer.
 
+## Shareable page
+
+The GitHub Pages version is available at:
+
+https://kmccarthy-hub.github.io/elverys-support-chatbot/
+
+This version runs in the browser and calls a protected Vercel API endpoint for Gemini-powered answers. The API key must stay in Vercel environment variables, not in GitHub Pages JavaScript.
+
+Expected Vercel endpoint:
+
+https://elverys-support-chatbot.vercel.app/api/chat
+
+Required Vercel environment variables:
+
+```bash
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-2.5-flash
+SHEET_URL=https://docs.google.com/spreadsheets/d/1gDZYTvKQPqciNzCcbmcn7RKqH7ngGNvEqquGA8AIw_s/edit?usp=sharing
+```
+
 ## Knowledge base
 
 The app uses this Google Sheet:

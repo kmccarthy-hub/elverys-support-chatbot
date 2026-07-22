@@ -1,0 +1,90 @@
+const form = document.querySelector("#chat-form");
+const input = document.querySelector("#message");
+const messages = document.querySelector("#messages");
+const button = form.querySelector("button");
+
+const API_URL = window.ELVERYS_API_URL || "";
+let history = [];
+
+function addMessage(text, type = "bot", sources = [], note = "") {
+  const item = document.createElement("article");
+  item.className = `message ${type}`;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = text;
+  item.appendChild(paragraph);
+
+  if (sources.length) {
+    const sourceBox = document.createElement("div");
+    sourceBox.className = "sources";
+    sourceBox.textContent = "Sources: ";
+
+    sources.forEach((source, index) => {
+      const link = document.createElement("a");
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = source.title || "Elverys Help Centre";
+      sourceBox.appendChild(link);
+      if (index < sources.length - 1) sourceBox.appendChild(document.createTextNode(", "));
+    });
+
+    item.appendChild(sourceBox);
+  }
+
+  if (note) {
+    const noteElement = document.createElement("span");
+    noteElement.className = "note";
+    noteElement.textContent = note;
+    item.appendChild(noteElement);
+  }
+
+  messages.appendChild(item);
+  messages.scrollTop = messages.scrollHeight;
+  return item;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+
+  addMessage(message, "user");
+  const priorHistory = history.slice(-8);
+  history.push({ role: "user", text: message });
+  input.value = "";
+  button.disabled = true;
+
+  const checking = addMessage("Checking the Elverys help centre with Gemini...", "bot");
+
+  try {
+    if (!API_URL) throw new Error("The live API endpoint is not configured.");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20_000);
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history: priorHistory }),
+      signal: controller.signal
+    });
+    window.clearTimeout(timeout);
+    const result = await response.json();
+    if (!response.ok || !result.reply) {
+      throw new Error(result.error || "The AI service is temporarily unavailable.");
+    }
+
+    checking.remove();
+    addMessage(result.reply, "bot", result.sources || [], result.llmUsed ? `AI-powered · ${result.model}` : "");
+    history.push({ role: "assistant", text: result.reply });
+  } catch (error) {
+    checking.remove();
+    const message =
+      error.name === "AbortError"
+        ? "The AI service took too long to respond. Please try again."
+        : error.message;
+    addMessage(message, "bot error");
+  } finally {
+    button.disabled = false;
+    input.focus();
+  }
+});
