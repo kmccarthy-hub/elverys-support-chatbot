@@ -2,8 +2,12 @@ const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message");
 const messages = document.querySelector("#messages");
 const button = form.querySelector("button");
+const promptButtons = document.querySelectorAll("[data-prompt]");
 
-function addMessage(text, type = "bot", sources = [], demoMode = false) {
+const API_URL = window.ELVERYS_API_URL || "/api/chat";
+let history = [];
+
+function addMessage(text, type = "bot", sources = [], note = "") {
   const item = document.createElement("article");
   item.className = `message ${type}`;
 
@@ -29,11 +33,11 @@ function addMessage(text, type = "bot", sources = [], demoMode = false) {
     item.appendChild(sourceBox);
   }
 
-  if (demoMode) {
-    const demo = document.createElement("span");
-    demo.className = "demo";
-    demo.textContent = "Preview mode: add an OpenAI API key to enable LLM wording.";
-    item.appendChild(demo);
+  if (note) {
+    const noteElement = document.createElement("span");
+    noteElement.className = "note";
+    noteElement.textContent = note;
+    item.appendChild(noteElement);
   }
 
   messages.appendChild(item);
@@ -43,31 +47,56 @@ function addMessage(text, type = "bot", sources = [], demoMode = false) {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const message = input.value.trim();
+  sendMessage(input.value);
+});
+
+promptButtons.forEach((promptButton) => {
+  promptButton.addEventListener("click", () => {
+    sendMessage(promptButton.dataset.prompt || "");
+  });
+});
+
+async function sendMessage(rawMessage) {
+  const message = rawMessage.trim();
   if (!message) return;
 
   addMessage(message, "user");
+  const priorHistory = history.slice(-8);
+  history.push({ role: "user", text: message });
   input.value = "";
   button.disabled = true;
 
-  const typing = addMessage("Checking the Elverys help centre and order sheet...", "bot");
+  const checking = addMessage("Checking the Elverys help centre and order sheet with Gemini...", "bot");
 
   try {
-    const response = await fetch("/api/chat", {
+    if (!API_URL) throw new Error("The live API endpoint is not configured.");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20_000);
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message })
+      body: JSON.stringify({ message, history: priorHistory }),
+      signal: controller.signal
     });
-    const data = await response.json();
-    typing.remove();
+    window.clearTimeout(timeout);
+    const result = await response.json();
+    const reply = result.reply || result.answer;
+    if (!response.ok || !reply) {
+      throw new Error(result.error || "The AI service is temporarily unavailable.");
+    }
 
-    if (!response.ok) throw new Error(data.error || "Something went wrong.");
-    addMessage(data.answer, "bot", data.sources || [], data.demoMode);
+    checking.remove();
+    addMessage(reply, "bot", result.sources || [], result.demoMode === false || result.llmUsed ? "AI-powered" : "");
+    history.push({ role: "assistant", text: reply });
   } catch (error) {
-    typing.remove();
-    addMessage(error.message, "bot error");
+    checking.remove();
+    const message =
+      error.name === "AbortError"
+        ? "The AI service took too long to respond. Please try again."
+        : error.message;
+    addMessage(message, "bot error");
   } finally {
     button.disabled = false;
     input.focus();
   }
-});
+}

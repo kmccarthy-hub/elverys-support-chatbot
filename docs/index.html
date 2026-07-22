@@ -9,18 +9,70 @@
   <body>
     <main class="app">
       <section class="chat-shell" aria-label="Elverys chatbot">
+        <div class="service-strip" aria-label="Customer service highlights">
+          <span>Store opening hours</span>
+          <span>Free returns to stores</span>
+          <span>Free delivery over EUR70</span>
+          <span>Live order lookup</span>
+        </div>
+
         <header class="chat-header">
-          <div class="brand-mark" aria-hidden="true">E</div>
-          <div>
-            <h1>Elverys Support Chatbot</h1>
-            <p>Ask about delivery, returns, store services, or simulated order updates.</p>
+          <div class="brand-lockup">
+            <div class="brand-mark" aria-hidden="true">
+              <span>IE</span>
+            </div>
+            <div>
+              <span class="eyebrow">INTERSPORT ELVERYS</span>
+              <h1>AI Customer Assistant</h1>
+              <p>Ask about support topics, delivery, returns, store services, or simulated order updates.</p>
+            </div>
+          </div>
+
+          <div class="live-card" aria-label="Live data status">
+            <span class="live-dot" aria-hidden="true"></span>
+            <div>
+              <strong>AI-powered live information</strong>
+              <span>Checks Google Sheets support and order data</span>
+            </div>
           </div>
         </header>
 
-        <div id="messages" class="messages" aria-live="polite">
-          <article class="message bot">
-            <p>Hello, I can help with Elverys support questions and simulated order updates. Try asking “Where is order ELV-740001?”</p>
-          </article>
+        <div class="chat-body">
+          <aside class="support-panel" aria-label="Support details">
+            <h2>Try Asking</h2>
+            <button type="button" class="prompt-chip" data-prompt="Where is order ELV-740001?">Where is order ELV-740001?</button>
+            <button type="button" class="prompt-chip" data-prompt="How long does delivery take?">How long does delivery take?</button>
+            <button type="button" class="prompt-chip" data-prompt="Can I return an online order?">Can I return an online order?</button>
+
+            <div class="contact-box">
+              <h2>Need More Help?</h2>
+              <p>This is fake project contact information for fallback support.</p>
+              <dl>
+                <div>
+                  <dt>Email</dt>
+                  <dd>support-demo@elverys.example</dd>
+                </div>
+                <div>
+                  <dt>Phone</dt>
+                  <dd>1800 000 123</dd>
+                </div>
+                <div>
+                  <dt>Hours</dt>
+                  <dd>Mon-Fri, 09:00-17:30</dd>
+                </div>
+              </dl>
+            </div>
+          </aside>
+
+          <div id="messages" class="messages" aria-live="polite">
+            <article class="message bot">
+              <p>Hello, I can help with Elverys support questions and simulated order updates. Send an order number, tracking number, customer ID, or email for order lookups.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="mobile-contact" aria-label="Fallback contact">
+          Fallback help: support-demo@elverys.example | 1800 000 123
         </div>
 
         <form id="chat-form" class="chat-form">

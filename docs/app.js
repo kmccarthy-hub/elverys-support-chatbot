@@ -2,6 +2,7 @@ const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message");
 const messages = document.querySelector("#messages");
 const button = form.querySelector("button");
+const promptButtons = document.querySelectorAll("[data-prompt]");
 
 const API_URL = window.ELVERYS_API_URL || "";
 let history = [];
@@ -46,7 +47,17 @@ function addMessage(text, type = "bot", sources = [], note = "") {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const message = input.value.trim();
+  sendMessage(input.value);
+});
+
+promptButtons.forEach((promptButton) => {
+  promptButton.addEventListener("click", () => {
+    sendMessage(promptButton.dataset.prompt || "");
+  });
+});
+
+async function sendMessage(rawMessage) {
+  const message = rawMessage.trim();
   if (!message) return;
 
   addMessage(message, "user");
@@ -88,4 +99,4 @@ form.addEventListener("submit", async (event) => {
     button.disabled = false;
     input.focus();
   }
-});
+}
