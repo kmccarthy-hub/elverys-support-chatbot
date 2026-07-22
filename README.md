@@ -53,6 +53,7 @@ GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
 SHEET_URL=https://docs.google.com/spreadsheets/d/1gDZYTvKQPqciNzCcbmcn7RKqH7ngGNvEqquGA8AIw_s/edit?usp=sharing
 ORDER_SHEET_URL=https://docs.google.com/spreadsheets/d/1ymQnNog_kSoh6hWqT80wQ1z63xn83jnLbQp1TMIUbXY/edit?usp=sharing
+ORDER_CACHE_MS=15000
 ```
 
 ## Knowledge base
