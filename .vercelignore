@@ -1,0 +1,10 @@
+node_modules
+.git
+.agents
+.vercel
+.env
+.env.local
+Screenshot*.png
+*.xlsx
+*.inspect.ndjson
+*_preview.png
