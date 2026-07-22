@@ -55,7 +55,7 @@ form.addEventListener("submit", async (event) => {
   input.value = "";
   button.disabled = true;
 
-  const checking = addMessage("Checking the Elverys help centre with Gemini...", "bot");
+  const checking = addMessage("Checking the Elverys help centre and order sheet with Gemini...", "bot");
 
   try {
     if (!API_URL) throw new Error("The live API endpoint is not configured.");

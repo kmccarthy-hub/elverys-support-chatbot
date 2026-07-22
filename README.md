@@ -5,6 +5,7 @@ A simple class-project chatbot for Elverys customer support questions. It checks
 ## What it does
 
 - Loads the Elverys knowledge base from Google Sheets.
+- Loads simulated customer order data from a second Google Sheet.
 - Finds the most relevant support rows for the customer's question.
 - Uses a Gemini API key, or an OpenAI API key if preferred, to write a short answer.
 - Shows source links from the Elverys help centre.
@@ -51,6 +52,7 @@ Required Vercel environment variables:
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
 SHEET_URL=https://docs.google.com/spreadsheets/d/1gDZYTvKQPqciNzCcbmcn7RKqH7ngGNvEqquGA8AIw_s/edit?usp=sharing
+ORDER_SHEET_URL=https://docs.google.com/spreadsheets/d/1ymQnNog_kSoh6hWqT80wQ1z63xn83jnLbQp1TMIUbXY/edit?usp=sharing
 ```
 
 ## Knowledge base
@@ -60,6 +62,12 @@ The app uses this Google Sheet:
 https://docs.google.com/spreadsheets/d/1gDZYTvKQPqciNzCcbmcn7RKqH7ngGNvEqquGA8AIw_s/edit?usp=sharing
 
 The original generated CSV is included as `elverys_knowledge_base.csv`.
+
+The simulated order sheet is:
+
+https://docs.google.com/spreadsheets/d/1ymQnNog_kSoh6hWqT80wQ1z63xn83jnLbQp1TMIUbXY/edit?usp=sharing
+
+The fallback generated CSV is included as `elverys_simulated_orders.csv`.
 
 ## Refreshing the CSV
 

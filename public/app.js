@@ -50,7 +50,7 @@ form.addEventListener("submit", async (event) => {
   input.value = "";
   button.disabled = true;
 
-  const typing = addMessage("Checking the Elverys help centre...", "bot");
+  const typing = addMessage("Checking the Elverys help centre and order sheet...", "bot");
 
   try {
     const response = await fetch("/api/chat", {
