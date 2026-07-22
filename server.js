@@ -288,6 +288,20 @@ function isConversationalQuestion(question) {
   );
 }
 
+function isOrderIntent(question) {
+  return /\b(my order|order status|where is.*order|track.*order|tracking|has.*order|when.*order|delivery status|refund.*order|return.*order)\b/i.test(
+    question
+  );
+}
+
+function missingOrderReferenceAnswer() {
+  return [
+    "I can check simulated order details for you, but I need one identifier first.",
+    "",
+    "Please send your order number, tracking number, customer ID, or email address. For example: `ELV-740001`, `ANP100000037`, or `CUST-39262`."
+  ].join("\n");
+}
+
 function cleanHistory(history) {
   if (!Array.isArray(history)) return [];
   return history.slice(-MAX_HISTORY_ITEMS).flatMap((item) => {
@@ -620,6 +634,21 @@ async function handleChat(req, res) {
 
       const [rows, orders] = await Promise.all([getKnowledgeBase(), getOrders()]);
       const conversational = isConversationalQuestion(question);
+      const orderIntentWithoutReference = !conversational && isOrderIntent(question) && !hasOrderReference(question);
+      if (orderIntentWithoutReference) {
+        sendJson(res, 200, {
+          answer: missingOrderReferenceAnswer(),
+          demoMode: true,
+          sources: [
+            {
+              title: "Simulated Elverys Orders Sheet",
+              url: ORDER_SHEET_URL
+            }
+          ]
+        });
+        return;
+      }
+
       const cleanedHistory = cleanHistory(history);
       const orderSearchText = !conversational && isLikelyOrderFollowUp(question, cleanedHistory)
         ? `${question}\n${historyContext(cleanedHistory)}`
