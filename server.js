@@ -280,12 +280,8 @@ function isLikelyOrderFollowUp(question, history) {
   const recentText = history.map((item) => item.text).join(" ");
   if (!hasOrderReference(recentText)) return false;
 
-  const lowered = question.toLowerCase();
-  return (
-    lowered.length <= 80 ||
-    /\b(it|that|this|order|tracking|track|delivered|delivery|arrive|status|refund|return|sure|collect|collection)\b/i.test(
-      question
-    )
+  return /\b(it|that|this|order|tracking|track|delivered|delivery|arrive|status|refund|return|sure|confirm|correct|collect|collection)\b/i.test(
+    question
   );
 }
 
@@ -293,7 +289,9 @@ function isConversationalQuestion(question) {
   if (hasOrderReference(question)) return false;
   return (
     /^(hi|hello|hey|thanks|thank you)\b/i.test(question) ||
-    /\b(what can you help|who are you|how are you|what do you do|can you help me)\b/i.test(question)
+    /\b(what can you help|who are you|how are you|what do you do|can you help me|do you like|favourite|favorite)\b/i.test(
+      question
+    )
   );
 }
 
